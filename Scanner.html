@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lano | ماسح الهدايا</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050102;
+      --burgundy: #6f1d1b;
+      --burgundy-mid: #9a2825;
+      --gold: #bf953f;
+      --gold-light: #f0d080;
+      --cream: #f5e8cc;
+      --success-bg: #0d2e1a;
+      --success-border: #2ecc71;
+      --error-bg: #2e0d0d;
+      --error-border: #e74c3c;
+      --warn-bg: #2e220d;
+      --warn-border: #f39c12;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      background: var(--bg);
+      font-family: 'Noto Naskh Arabic', serif;
+      color: var(--cream);
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    /* ─── Header ─── */
+    header {
+      width: 100%;
+      padding: 18px 24px 14px;
+      background: linear-gradient(to bottom, #12000099, #00000000);
+      border-bottom: 1px solid rgba(191,149,63,.2);
+      text-align: center;
+    }
+    .brand {
+      font-family: 'Cinzel', serif;
+      font-size: 2rem; font-weight: 900;
+      letter-spacing: .25em;
+      background: linear-gradient(135deg, #bf953f, #f0d080, #bf953f);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 10px rgba(191,149,63,.4));
+    }
+    .sub { font-size: .78rem; color: var(--gold); letter-spacing: .18em; text-transform: uppercase; margin-top: 2px; }
+
+    /* ─── Main ─── */
+    main {
+      width: 95%; max-width: 420px;
+      padding: 20px 0 40px;
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+    }
+
+    /* ─── Scanner Box ─── */
+    .scanner-wrap {
+      width: 100%;
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      background: #0a0000;
+      box-shadow: 0 0 30px rgba(191,149,63,.2), inset 0 0 20px rgba(0,0,0,.6);
+    }
+    #reader { width: 100% !important; }
+    #reader video { border-radius: 18px; }
+    /* Override html5-qrcode default styles */
+    #reader__scan_region { border: none !important; }
+    #reader__dashboard { display: none !important; }
+
+    .scanner-overlay {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .scan-frame {
+      width: 200px; height: 200px;
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      position: relative;
+      animation: pulse-border 2s ease-in-out infinite;
+    }
+    @keyframes pulse-border {
+      0%,100% { border-color: var(--gold); box-shadow: 0 0 8px rgba(191,149,63,.4); }
+      50% { border-color: var(--gold-light); box-shadow: 0 0 18px rgba(240,208,128,.7); }
+    }
+    .scan-frame::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--gold-light), transparent);
+      animation: scan-line 2s ease-in-out infinite;
+    }
+    @keyframes scan-line {
+      0% { top: 0; opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+    .corner {
+      position: absolute;
+      width: 18px; height: 18px;
+      border-color: var(--gold-light);
+      border-style: solid;
+    }
+    .corner.tl { top: -2px; right: -2px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+    .corner.tr { top: -2px; left: -2px; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+    .corner.bl { bottom: -2px; right: -2px; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+    .corner.br { bottom: -2px; left: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+    .scan-hint {
+      font-size: .88rem;
+      color: rgba(245,232,204,.6);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    /* ─── Result Card ─── */
+    .result-card {
+      width: 100%;
+      border-radius: 18px;
+      padding: 22px 20px;
+      text-align: center;
+      display: none;
+      animation: slideUp .4s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .result-card.success { background: var(--success-bg); border: 2px solid var(--success-border); }
+    .result-card.error   { background: var(--error-bg);   border: 2px solid var(--error-border); }
+    .result-card.warning { background: var(--warn-bg);    border: 2px solid var(--warn-border); }
+
+    .result-icon { font-size: 2.4rem; margin-bottom: 8px; display: block; }
+    .result-msg { font-size: 1.2rem; font-weight: 700; line-height: 1.5; }
+
+    /* ─── Buttons ─── */
+    .btn {
+      padding: 14px 40px;
+      border-radius: 50px;
+      font-family: 'Noto Naskh Arabic', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--gold);
+      transition: transform .15s, opacity .15s;
+    }
+    .btn:hover { transform: translateY(-2px); opacity: .9; }
+    .btn-primary { background: var(--burgundy); color: var(--cream); }
+    .btn-ghost { background: transparent; color: var(--gold); }
+
+    /* ─── Loading ─── */
+    .loading {
+      display: none;
+      align-items: center; justify-content: center; gap: 12px;
+      padding: 18px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .dot-spin { display: flex; gap: 6px; }
+    .dot-spin span {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--gold);
+      animation: dotBounce 1.2s ease-in-out infinite;
+    }
+    .dot-spin span:nth-child(2) { animation-delay: .2s; }
+    .dot-spin span:nth-child(3) { animation-delay: .4s; }
+    @keyframes dotBounce {
+      0%,80%,100% { transform: scale(.7); opacity: .4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      margin-top: auto;
+      padding: 14px;
+      font-size: .72rem;
+      color: rgba(191,149,63,.35);
+      letter-spacing: .1em;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">LANO</div>
+  <div class="sub">Gift Scanner • موظف</div>
+</header>
+
+<main>
+  <!-- Scanner -->
+  <div class="scanner-wrap" id="scannerWrap">
+    <div id="reader"></div>
+    <div class="scanner-overlay">
+      <div class="scan-frame">
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="scan-hint">📷 وجّه الكاميرا نحو باركود العميل<br/>سيتم المسح تلقائياً</p>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="dot-spin"><span></span><span></span><span></span></div>
+    <span>جاري التحقق...</span>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <span class="result-icon" id="resultIcon"></span>
+    <div class="result-msg" id="resultMsg"></div>
+  </div>
+
+  <!-- Actions -->
+  <div id="actionBtns" style="display:none; gap:12px; flex-direction:column; width:100%; align-items:center">
+    <button class="btn btn-primary" onclick="resetScanner()">📷 مسح كود جديد</button>
+    <a href="dashboard.html" style="text-decoration:none">
+      <button class="btn btn-ghost">📊 لوحة التحكم</button>
+    </a>
+  </div>
+</main>
+
+<footer>LANO Eid Gift System © 2025</footer>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwvFyYcGPkzktHxKMVglSUN37pCTiLOXpkJX9oQ-h_-Zb-z_Z8EEkHYhrpxaOFDWaMT8Q/exec";
+  let scanner = null;
+  let processed = false;
+
+  function startScanner() {
+    processed = false;
+    scanner = new Html5Qrcode("reader");
+    scanner.start(
+      { facingMode: "environment" },
+      { fps: 12, qrbox: { width: 220, height: 220 } },
+      onScan
+    ).catch(err => {
+      console.error(err);
+      showResult('error', '⚠️', 'تعذّر تشغيل الكاميرا\nتأكد من إذن الكاميرا في المتصفح');
+    });
+  }
+
+  function onScan(code) {
+    if (processed) return;
+    processed = true;
+    if (scanner) scanner.stop().catch(()=>{});
+    document.getElementById('scannerWrap').style.opacity = '.4';
+    document.querySelector('.scan-hint').style.display = 'none';
+    document.getElementById('loading').style.display = 'flex';
+
+    fetch(`${SCRIPT_URL}?action=redeem&id=${encodeURIComponent(code)}`)
+      .then(r => r.text())
+      .then(res => {
+        document.getElementById('loading').style.display = 'none';
+        if (res.includes('✅')) {
+          showResult('success', '✅', res.replace('✅ نجاح: ',''));
+        } else if (res.includes('⚠️')) {
+          showResult('warning', '⚠️', res.replace('⚠️ مكرر: ',''));
+        } else {
+          showResult('error', '❌', res.replace('❌ خطأ: ',''));
+        }
+      })
+      .catch(() => {
+        document.getElementById('loading').style.display = 'none';
+        showResult('error', '🔌', 'خطأ في الاتصال بالخادم');
+      });
+  }
+
+  function showResult(type, icon, msg) {
+    const card = document.getElementById('resultCard');
+    card.className = `result-card ${type}`;
+    document.getElementById('resultIcon').textContent = icon;
+    document.getElementById('resultMsg').textContent = msg;
+    card.style.display = 'block';
+    document.getElementById('actionBtns').style.display = 'flex';
+  }
+
+  function resetScanner() {
+    location.reload();
+  }
+
+  startScanner();
+</script>
+</body>
+</html>

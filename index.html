@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lano | عيدية لانو</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <style>
+        :root { --burgundy: #6f1d1b; --gold: #bf953f; --gold-foil: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728); --paper: #f5e8cc; }
+        body { background: radial-gradient(circle, #2a0608 0%, #000 100%); display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; font-family: 'Amiri', serif; color: var(--paper); overflow: hidden; }
+        .main-content { text-align: center; width: 95%; max-width: 400px; }
+        .lano-header { font-family: 'Cinzel', serif; background: var(--gold-foil); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 3.5rem; margin: 0; }
+        .wheel-wrapper { position: relative; width: 310px; height: 310px; margin: 25px auto; border: 10px solid var(--gold); border-radius: 50%; background: #000; box-shadow: 0 0 40px rgba(191,149,63,0.3); }
+        #wheel { width: 100%; height: 100%; border-radius: 50%; transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1); }
+        .pointer { position: absolute; top: -25px; left: 50%; transform: translateX(-50%); width: 40px; z-index: 100; filter: drop-shadow(0 0 5px gold); }
+        .btn-action { background: var(--burgundy); color: var(--paper); border: 1px solid var(--gold); padding: 14px 40px; border-radius: 50px; font-family: 'Cinzel', serif; cursor: pointer; }
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); backdrop-filter: blur(10px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .modal { background: var(--paper) url("https://www.transparenttextures.com/patterns/cream-paper.png"); padding: 30px; border-radius: 20px; text-align: center; width: 100%; max-width: 320px; border: 2px solid var(--gold); color: #1a0e0e; }
+        #qr-code { background: white; padding: 10px; border-radius: 10px; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <div class="overlay" id="welcomeOverlay">
+        <div class="modal">
+            <h2 style="color: var(--burgundy);">عيدية لانو</h2>
+            <p>شاركنا فرحة العيد.. ابرم العجلة واربح هديتك!</p>
+            <button class="btn-action" onclick="document.getElementById('welcomeOverlay').style.display='none'">ابدأ الآن</button>
+        </div>
+    </div>
+    <div class="overlay" id="winModal" style="display: none;">
+        <div class="modal">
+            <h2 style="color: var(--burgundy);">مبروك!</h2>
+            <p id="prizeDisplay" style="font-size: 20px; font-weight: bold; margin: 10px 0;"></p>
+            <canvas id="qr-code"></canvas>
+            <div id="uniqueID" style="font-family: 'Cinzel'; color: var(--gold); font-weight: bold; margin-bottom: 10px;"></div>
+            <p style="font-size: 12px; opacity: 0.8;">أبرز هذا الكود للموظف لاستلام الهدية</p>
+            <button class="btn-action" onclick="location.reload()">إغلاق</button>
+        </div>
+    </div>
+    <div class="main-content">
+        <h1 class="lano-header">LANO</h1>
+        <div class="wheel-wrapper">
+            <svg class="pointer" viewBox="0 0 100 100"><path d="M50 100 L10 20 L90 20 Z" fill="#bf953f"/></svg>
+            <canvas id="wheel" width="600" height="600"></canvas>
+        </div>
+        <button class="btn-action" id="spinBtn" onclick="spin()">إبرم واربح</button>
+    </div>
+<script>
+    const gifts = ["باستا لانو", "بيتزا مارغريتا", "فرايز ذهبي", "كولا بارد", "سلطة سيزر", "حلا العيد", "خصم 15%", "بينك باستا"];
+    const colors = ["#6f1d1b", "#8b1f24", "#6f1d1b", "#8b1f24", "#6f1d1b", "#8b1f24", "#6f1d1b", "#8b1f24"];
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby34hJt7se-_2EIpdw-_BzeEvWiN7EKXbL8Rs5rJza3R4eOtC92yDnDNyJyOXmv2QwEjQ/exec";
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    let rotation = 0;
+    function drawWheel() {
+        const sliceAngle = (2 * Math.PI) / gifts.length;
+        gifts.forEach((gift, i) => {
+            ctx.beginPath(); ctx.fillStyle = colors[i]; ctx.moveTo(300, 300); ctx.arc(300, 300, 300, i * sliceAngle, (i + 1) * sliceAngle); ctx.fill();
+            ctx.save(); ctx.translate(300, 300); ctx.rotate(i * sliceAngle + sliceAngle / 2); ctx.textAlign = "right"; ctx.fillStyle = "#f5e8cc"; ctx.font = "bold 26px Amiri"; ctx.fillText(gift, 270, 10); ctx.restore();
+        });
+    }
+    drawWheel();
+    function spin() {
+        document.getElementById('spinBtn').disabled = true;
+        const extraDeg = Math.floor(Math.random() * 360) + 1800;
+        rotation += extraDeg;
+        canvas.style.transform = `rotate(${rotation}deg)`;
+        setTimeout(() => {
+            const actualDeg = rotation % 360;
+            const sliceDeg = 360 / gifts.length;
+            const winIdx = Math.floor(((360 - actualDeg) + 270) % 360 / sliceDeg);
+            const prize = gifts[winIdx];
+            fetch(`${SCRIPT_URL}?action=saveWin&gift=${encodeURIComponent(prize)}`).then(res => res.text()).then(id => {
+                document.getElementById('prizeDisplay').innerText = prize;
+                document.getElementById('uniqueID').innerText = id;
+                new QRious({ element: document.getElementById('qr-code'), size: 180, value: id });
+                document.getElementById('winModal').style.display = 'flex';
+            });
+        }, 4000);
+    }
+</script>
+</body>
+</html>

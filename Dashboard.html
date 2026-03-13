@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lano | لوحة التحكم</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050102;
+      --bg-card: #0f0505;
+      --burgundy: #6f1d1b;
+      --burgundy-mid: #9a2825;
+      --gold: #bf953f;
+      --gold-light: #f0d080;
+      --gold-dim: rgba(191,149,63,.15);
+      --cream: #f5e8cc;
+      --cream-dim: rgba(245,232,204,.6);
+      --green: #2ecc71;
+      --red: #e74c3c;
+      --yellow: #f39c12;
+      --border: rgba(191,149,63,.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      background: var(--bg);
+      font-family: 'Noto Naskh Arabic', serif;
+      color: var(--cream);
+    }
+
+    /* ─── Header ─── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(5,1,2,.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .brand {
+      font-family: 'Cinzel', serif;
+      font-size: 1.6rem; font-weight: 900;
+      letter-spacing: .25em;
+      background: linear-gradient(135deg, #bf953f, #f0d080, #bf953f);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .live-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(46,204,113,.1);
+      border: 1px solid rgba(46,204,113,.4);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: .78rem;
+      color: var(--green);
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green);
+      animation: live-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes live-pulse {
+      0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(46,204,113,.4); }
+      50% { opacity: .7; box-shadow: 0 0 0 5px rgba(46,204,113,0); }
+    }
+    .refresh-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--gold);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: .82rem;
+      cursor: pointer;
+      font-family: 'Noto Naskh Arabic', serif;
+      transition: background .2s;
+    }
+    .refresh-btn:hover { background: var(--gold-dim); }
+    .last-update { font-size: .75rem; color: var(--cream-dim); }
+
+    /* ─── Layout ─── */
+    .page { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+
+    /* ─── Stats Row ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 16px;
+      text-align: center;
+      transition: border-color .3s;
+    }
+    .stat-card:hover { border-color: var(--gold); }
+    .stat-value {
+      font-family: 'Cinzel', serif;
+      font-size: 2rem; font-weight: 700;
+      color: var(--gold-light);
+      line-height: 1;
+    }
+    .stat-label { font-size: .82rem; color: var(--cream-dim); margin-top: 6px; }
+    .stat-card.green .stat-value { color: var(--green); }
+    .stat-card.red .stat-value { color: var(--red); }
+    .stat-card.yellow .stat-value { color: var(--yellow); }
+
+    /* ─── Gift Breakdown ─── */
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      color: var(--gold);
+      letter-spacing: .12em;
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+    .gift-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      font-size: .9rem;
+      transition: border-color .2s;
+    }
+    .gift-chip:hover { border-color: var(--gold); }
+    .gift-chip .count {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      color: var(--gold-light);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .gift-chip .name { font-size: .8rem; color: var(--cream-dim); }
+
+    /* ─── Table ─── */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .table-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .table-header h2 { font-size: 1rem; color: var(--gold); font-weight: 600; }
+
+    .search-box {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 14px;
+      color: var(--cream);
+      font-family: 'Noto Naskh Arabic', serif;
+      font-size: .88rem;
+      width: 200px;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .search-box:focus { border-color: var(--gold); }
+    .search-box::placeholder { color: var(--cream-dim); }
+
+    .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: .8rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--cream-dim);
+      font-family: 'Noto Naskh Arabic', serif;
+      transition: all .2s;
+    }
+    .tab.active { background: var(--burgundy); color: var(--cream); border-color: var(--gold); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead tr { background: rgba(191,149,63,.06); }
+    th {
+      padding: 12px 16px;
+      text-align: right;
+      font-size: .8rem;
+      color: var(--gold);
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 13px 16px;
+      font-size: .9rem;
+      border-bottom: 1px solid rgba(191,149,63,.07);
+      color: var(--cream);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(191,149,63,.04); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+    .badge.received  { background: rgba(46,204,113,.12);  color: var(--green);  border: 1px solid rgba(46,204,113,.3); }
+    .badge.pending   { background: rgba(243,156,18,.12);  color: var(--yellow); border: 1px solid rgba(243,156,18,.3); }
+
+    /* ─── Empty / Error ─── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--cream-dim);
+    }
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .empty-state p { font-size: .9rem; }
+
+    /* ─── Loading ─── */
+    .skeleton-row td {
+      padding: 16px;
+    }
+    .skel {
+      height: 14px; border-radius: 6px;
+      background: linear-gradient(90deg, rgba(191,149,63,.06) 25%, rgba(191,149,63,.12) 50%, rgba(191,149,63,.06) 75%);
+      background-size: 400% 100%;
+      animation: shimmer 1.5s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: -400% 0; } }
+
+    /* ─── Toast ─── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-size: .9rem;
+      z-index: 999;
+      transition: transform .3s cubic-bezier(0.34,1.56,0.64,1);
+      color: var(--cream);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand">LANO</div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div> مباشر</div>
+    <span class="last-update" id="lastUpdate">—</span>
+    <button class="refresh-btn" onclick="loadData()">🔄 تحديث</button>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- Stats -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="stat-value" id="s-total">—</div><div class="stat-label">إجمالي الفائزين</div></div>
+    <div class="stat-card green"><div class="stat-value" id="s-redeemed">—</div><div class="stat-label">تم الاستلام</div></div>
+    <div class="stat-card yellow"><div class="stat-value" id="s-pending">—</div><div class="stat-label">في الانتظار</div></div>
+    <div class="stat-card red"><div class="stat-value" id="s-rate">—</div><div class="stat-label">نسبة الاستلام</div></div>
+  </div>
+
+  <!-- Gift Breakdown -->
+  <div class="section-title">🎁 توزيع الهدايا</div>
+  <div class="gift-grid" id="giftGrid">
+    <div class="gift-chip"><span class="count">—</span><span class="name">جاري التحميل</span></div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <h2>📋 سجل العملاء</h2>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center">
+        <input type="text" class="search-box" id="searchBox" placeholder="ابحث بالكود أو الهدية..." oninput="renderTable()">
+        <div class="filter-tabs">
+          <button class="tab active" data-filter="all" onclick="setFilter('all', this)">الكل</button>
+          <button class="tab" data-filter="تم الاستلام" onclick="setFilter('تم الاستلام', this)">مُستلَم</button>
+          <button class="tab" data-filter="لم يتم الاستلام" onclick="setFilter('لم يتم الاستلام', this)">انتظار</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>الكود</th>
+            <th>الهدية</th>
+            <th>الحالة</th>
+            <th>وقت الفوز</th>
+            <th>وقت الاستلام</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- skeleton -->
+          <tr class="skeleton-row"><td><div class="skel" style="width:20px"></div></td><td><div class="skel" style="width:120px"></div></td><td><div class="skel" style="width:80px"></div></td><td><div class="skel" style="width:70px"></div></td><td><div class="skel" style="width:100px"></div></td><td><div class="skel" style="width:100px"></div></td></tr>
+          <tr class="skeleton-row"><td><div class="skel" style="width:20px"></div></td><td><div class="skel" style="width:120px"></div></td><td><div class="skel" style="width:80px"></div></td><td><div class="skel" style="width:70px"></div></td><td><div class="skel" style="width:100px"></div></td><td><div class="skel" style="width:100px"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwvFyYcGPkzktHxKMVglSUN37pCTiLOXpkJX9oQ-h_-Zb-z_Z8EEkHYhrpxaOFDWaMT8Q/exec";
+  let allRows = [];
+  let currentFilter = 'all';
+
+  function formatDate(val) {
+    if (!val) return '—';
+    const d = new Date(val);
+    if (isNaN(d)) return val;
+    return d.toLocaleString('ar-SA', { hour12: true, hour:'2-digit', minute:'2-digit', day:'numeric', month:'short' });
+  }
+
+  async function loadData() {
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getData&t=${Date.now()}`);
+      const data = await res.json();
+      allRows = data;
+      computeStats(data);
+      computeGifts(data);
+      renderTable();
+      document.getElementById('lastUpdate').textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-SA');
+    } catch(e) {
+      showToast('❌ خطأ في الاتصال بالخادم');
+    }
+  }
+
+  function computeStats(data) {
+    const total = data.length;
+    const redeemed = data.filter(r => r.status === 'تم الاستلام').length;
+    const pending = total - redeemed;
+    const rate = total ? Math.round(redeemed / total * 100) : 0;
+    document.getElementById('s-total').textContent = total;
+    document.getElementById('s-redeemed').textContent = redeemed;
+    document.getElementById('s-pending').textContent = pending;
+    document.getElementById('s-rate').textContent = rate + '%';
+  }
+
+  function computeGifts(data) {
+    const counts = {};
+    data.forEach(r => { counts[r.gift] = (counts[r.gift] || 0) + 1; });
+    const grid = document.getElementById('giftGrid');
+    grid.innerHTML = Object.entries(counts).sort((a,b) => b[1]-a[1]).map(([name, count]) => `
+      <div class="gift-chip">
+        <span class="count">${count}</span>
+        <span class="name">${name}</span>
+      </div>
+    `).join('');
+    if (!Object.keys(counts).length) {
+      grid.innerHTML = '<div class="gift-chip" style="grid-column:1/-1;opacity:.5"><span class="count">0</span><span class="name">لا توجد هدايا بعد</span></div>';
+    }
+  }
+
+  function setFilter(f, el) {
+    currentFilter = f;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderTable();
+  }
+
+  function renderTable() {
+    const search = document.getElementById('searchBox').value.toLowerCase();
+    let rows = allRows;
+
+    if (currentFilter !== 'all') {
+      rows = rows.filter(r => r.status === currentFilter);
+    }
+    if (search) {
+      rows = rows.filter(r =>
+        (r.id || '').toLowerCase().includes(search) ||
+        (r.gift || '').toLowerCase().includes(search)
+      );
+    }
+
+    const tbody = document.getElementById('tableBody');
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="padding:0">
+        <div class="empty-state">
+          <div class="icon">🔍</div>
+          <p>لا توجد نتائج</p>
+        </div>
+      </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td style="color:rgba(245,232,204,.4); font-size:.78rem">${i+1}</td>
+        <td style="font-family:'Cinzel',serif; font-size:.82rem; color:var(--gold-light)">${r.id || '—'}</td>
+        <td>${r.gift || '—'}</td>
+        <td>
+          <span class="badge ${r.status === 'تم الاستلام' ? 'received' : 'pending'}">
+            ${r.status === 'تم الاستلام' ? '✅' : '⏳'}
+            ${r.status === 'تم الاستلام' ? 'مُستلَم' : 'انتظار'}
+          </span>
+        </td>
+        <td style="font-size:.82rem; color:var(--cream-dim)">${formatDate(r.winTime)}</td>
+        <td style="font-size:.82rem; color:var(--cream-dim)">${r.status === 'تم الاستلام' ? formatDate(r.redeemTime) : '—'}</td>
+      </tr>
+    `).join('');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // Load + auto-refresh every 30s
+  loadData();
+  setInterval(loadData, 30000);
+</script>
+</body>
+</html>
